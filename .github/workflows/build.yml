@@ -1,0 +1,177 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fortbrew-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-3ds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install unzip
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq unzip
+      - name: Download CIA packaging tools
+        run: make -C platform/3ds cia-tools
+      - name: Build 3DSX, SMDH and CIA (devkitARM)
+        run: |
+          mkdir -p out/3ds
+          docker run --rm -v "$PWD":/repo -w /repo devkitpro/devkitarm:20260610 \
+            make -C platform/3ds -j"$(nproc)" \
+              DEVKITPRO=/opt/devkitpro \
+              TOOLS=/opt/devkitpro/tools/bin \
+              OUT=/repo/out/3ds \
+              MAKEROM=/repo/build/tools/makerom \
+              BANNERTOOL=/repo/build/tools/bannertool \
+              all cia
+          ls -la out/3ds
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3ds-build
+          path: |
+            out/3ds/fortbrew.cia
+            out/3ds/fortbrew.3dsx
+            out/3ds/fortbrew.smdh
+
+  build-vita:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build VPK (VitaSDK + SDL2)
+        run: |
+          mkdir -p out/vita
+          docker run --rm -v "$PWD":/repo -w /repo vitasdk/vitasdk:2026.08 bash -lc '
+            set -e
+            export VITASDK=/usr/local/vitasdk
+            export PATH="$VITASDK/bin:$PATH"
+            cmake -S platform/vita -B build/vita -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake"
+            cmake --build build/vita -j"$(nproc)"
+            cp build/vita/fortbrew.vpk out/vita/fortbrew.vpk
+          '
+          ls -la out/vita
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vita-build
+          path: out/vita/fortbrew.vpk
+
+  build-wiiu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build RPX and WUHB (devkitPPC + wut + SDL2)
+        run: |
+          mkdir -p out/wiiu
+          docker run --rm -v "$PWD":/repo -w /repo devkitpro/devkitppc:20261102 bash -lc '
+            set -e
+            if [ ! -f /opt/devkitpro/portlibs/wiiu/lib/libSDL2.a ]; then
+              dkp-pacman -S --noconfirm --needed wiiu-sdl2
+            fi
+            make -C platform/wiiu -j"$(nproc)" \
+              DEVKITPRO=/opt/devkitpro \
+              TOOLS=/opt/devkitpro/tools/bin \
+              OUT=/repo/out/wiiu
+          '
+          ls -la out/wiiu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wiiu-build
+          path: |
+            out/wiiu/fortbrew.wuhb
+            out/wiiu/fortbrew.rpx
+
+  build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 7.0.5
+      - name: Build web preview (fortbrew.js + fortbrew.wasm)
+        run: bash tools/build_web.sh
+      - name: Pack web release
+        run: |
+          mkdir -p out/web
+          cp web/index.html web/style.css web/shell.js web/fortbrew.js web/fortbrew.wasm out/web/
+          (cd out/web && zip -q -r fortbrew-web.zip index.html style.css shell.js fortbrew.js fortbrew.wasm)
+          ls -la out/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: out/web
+
+  release-assets:
+    if: github.event_name == 'release'
+    needs: [build-3ds, build-vita, build-wiiu, build-web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: 3ds-build
+          path: incoming/3ds
+      - uses: actions/download-artifact@v4
+        with:
+          name: vita-build
+          path: incoming/vita
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiiu-build
+          path: incoming/wiiu
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: incoming/web
+      - name: Rename release files
+        run: |
+          mkdir -p release/files
+          cp incoming/3ds/fortbrew.cia release/files/fortbrew-3ds.cia
+          cp incoming/3ds/fortbrew.3dsx release/files/fortbrew-3ds.3dsx
+          cp incoming/3ds/fortbrew.smdh release/files/fortbrew-3ds.smdh
+          cp incoming/vita/fortbrew.vpk release/files/fortbrew-vita.vpk
+          cp incoming/wiiu/fortbrew.wuhb release/files/fortbrew-wiiu.wuhb
+          cp incoming/wiiu/fortbrew.rpx release/files/fortbrew-wiiu.rpx
+          cp incoming/web/fortbrew-web.zip release/files/fortbrew-web.zip
+          cp assets/qr/fortbrew-3ds-cia-qr.png release/files/fortbrew-3ds-cia-qr.png
+          ls -la release/files
+      - name: Upload assets to the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/files/*
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  pages:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [build-web]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
