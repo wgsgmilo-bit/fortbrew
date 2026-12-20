@@ -24,14 +24,14 @@ jobs:
       - name: Import files and push
         run: |
           set -euo pipefail
+          rm -rf /tmp/fortbrew-bundle/tree/.github
           cp -a /tmp/fortbrew-bundle/tree/. .
-          rm -f .github/workflows/bootstrap.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "No changes"
           else
-            git commit -m "Import Fortbrew 1.0.0 source, assets, and release workflow"
+            git commit -m "Import Fortbrew 1.0.0 source, assets, and release build"
             git push origin HEAD:main
           fi
