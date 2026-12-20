@@ -1,0 +1,37 @@
+name: Bootstrap source import
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download source bundle
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/fortbrew-bundle/tree
+          curl -fsSL --retry 4 --retry-delay 5 -A "Mozilla/5.0" \
+            -o /tmp/fortbrew-bundle/src.tar.gz "https://tmpfiles.org/dl/1797756772.20e6469d1da5b963/wRA0sSBxvXWN/fortbrew-src.tar.gz"
+          echo "23e1d62ae1b74f5c0e2c302c23ea5971b812b3ac0fcaf91e640ba8c37484049b  /tmp/fortbrew-bundle/src.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/fortbrew-bundle/src.tar.gz -C /tmp/fortbrew-bundle/tree
+      - name: Import files and push
+        run: |
+          set -euo pipefail
+          cp -a /tmp/fortbrew-bundle/tree/. .
+          rm -f .github/workflows/bootstrap.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Import Fortbrew 1.0.0 source, assets, and release workflow"
+            git push origin HEAD:main
+          fi
