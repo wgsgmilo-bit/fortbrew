@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fortbrew - Homebrew Battle Royale</title>
+  <meta name="description" content="Fortbrew: an original open-source battle royale homebrew game for Nintendo 3DS, PS Vita, Wii U and the web.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1a2b'/%3E%3Cpath d='M18 14h28v10H28v8h14v10H28v14H18z' fill='%23ffd166'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark">FB</span>
+        <div>
+          <h1>FORTBREW</h1>
+          <p>Homebrew battle royale &middot; 3DS &middot; Vita &middot; Wii U &middot; Web</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button id="soundBtn" class="pill" type="button" title="Toggle sound">SOUND: OFF</button>
+        <a class="pill ghost" href="https://github.com/wgsgmilo-bit/fortbrew" target="_blank" rel="noopener">GITHUB</a>
+      </div>
+    </header>
+
+    <section class="stage">
+      <div class="screen-wrap">
+        <canvas id="screen" width="800" height="450" aria-label="Fortbrew game screen"></canvas>
+        <div id="loading" class="loading">LOADING FORTBREW&hellip;</div>
+      </div>
+      <div class="screen-bar">
+        <span id="statusText">Click the game to capture the mouse and turn on sound.</span>
+        <span id="stateText" class="state-chip">TITLE</span>
+      </div>
+    </section>
+
+    <section class="panels">
+      <div class="card controls-card">
+        <h2>CONTROLS</h2>
+        <div class="keys">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+          <div><kbd>Mouse</kbd><span>Look (click game first)</span></div>
+          <div><kbd>Left click</kbd><span>Shoot</span></div>
+          <div><kbd>Q</kbd><span>Build wall (12 wood)</span></div>
+          <div><kbd>E</kbd><span>Open chest / harvest</span></div>
+          <div><kbd>R</kbd><span>Reload</span></div>
+          <div><kbd>Space</kbd><span>Jump</span></div>
+          <div><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd><span>Menus / pages</span></div>
+          <div><kbd>Enter</kbd><span>Confirm</span> <kbd>Esc</kbd><span>Back</span></div>
+        </div>
+      </div>
+      <div class="card join-card">
+        <h2>JOIN BY ROOM CODE</h2>
+        <p>Hosts get a 4-letter code in the lobby. You can also pick any live room from <strong>FIND ROOMS</strong> in the game.</p>
+        <form id="joinForm" autocomplete="off">
+          <input id="joinCode" type="text" maxlength="4" placeholder="ABCD" spellcheck="false" aria-label="Room code">
+          <button type="submit">JOIN ROOM</button>
+        </form>
+        <p id="joinMsg" class="join-msg" role="status"></p>
+      </div>
+      <div class="card about-card">
+        <h2>ONLINE PLAY</h2>
+        <p><strong>FIND ROOMS</strong> lists live public lobbies. <strong>HOST ROOM</strong> opens a lobby and gives you a code to share. Rooms hold up to 8 brewers.</p>
+        <p>Online rooms use the public <code>test.mosquitto.org</code> MQTT test broker (browsers connect over WSS port 8081, consoles over plain WebSocket port 8080). It is shared with the world: use it for fun, not for private data.</p>
+        <p class="fine">Fortbrew is an original fan-made homebrew game. It is not affiliated with Epic Games and uses no Fortnite code, art, audio or models.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>MIT licensed &middot; v1.0.0 &middot; One shared low-poly hero in six outfits.</span>
+      <span>Sound effects from CC0 packs listed in <code>assets/sfx/</code>.</span>
+    </footer>
+  </main>
+
+  <script src="fortbrew.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

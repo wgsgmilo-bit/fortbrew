@@ -1,0 +1,42 @@
+{
+  "shoot.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-512-retro/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D%20By%20Juhani%20Junkala/Weapons/Single%20Shot%20Sounds/sfx_weapon_singleshot1.wav",
+    "bytes": 12492,
+    "sha256": "dd4dac63bfd5ee179796ba0171c225f7bf53a9ef083896c263d6f1ef29cea07e"
+  },
+  "hit.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-512-retro/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D%20By%20Juhani%20Junkala/General%20Sounds/Simple%20Damage%20Sounds/sfx_damage_hit1.wav",
+    "bytes": 5274,
+    "sha256": "0d56e04829ea9bcbbba40e5db9c9fc04ada278a893a0698dc2dcc2b2173db375"
+  },
+  "pickup.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-levelup-powerup/Coin01.wav",
+    "bytes": 450604,
+    "sha256": "8320f13cc99bc800f1691ab45c0fcf17ebe47ad47f6a970739a65b050f67dbaa"
+  },
+  "footstep.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-512-retro/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D%20By%20Juhani%20Junkala/Movement/Footsteps/sfx_movement_footsteps1a.wav",
+    "bytes": 4494,
+    "sha256": "1f07453c2f40c745be27f8b4ddb363987fa0757e6e8bdc7fa77f2130dee2c0e2"
+  },
+  "win.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-512-retro/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D%20By%20Juhani%20Junkala/General%20Sounds/Fanfares/sfx_sounds_fanfare1.wav",
+    "bytes": 45556,
+    "sha256": "f66509a79af67f2cc3efd3c524d54809c2be2235bf27562e5d6fd0542c2fcad3"
+  },
+  "lose.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-512-retro/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D%20By%20Juhani%20Junkala/General%20Sounds/Negative%20Sounds/sfx_sounds_negative1.wav",
+    "bytes": 127824,
+    "sha256": "a6cc77a4d6f7bb201e678ef199caa8b3882e8241ec182e8f8fafa4f8a2b69f0e"
+  },
+  "error.wav": {
+    "source": "https://raw.githubusercontent.com/Mcamento8/open-game-sfx-index/main/audio/oga-512-retro/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D%20By%20Juhani%20Junkala/General%20Sounds/Negative%20Sounds/sfx_sounds_error1.wav",
+    "bytes": 28876,
+    "sha256": "04088388f3fb97ac2d1c8268f6dcb003fd5cf8a62b4246be3af5f5818b3add39"
+  },
+  "storm.wav": {
+    "source": "https://raw.githubusercontent.com/BytesNRust/spirited-drive/main/data/sounds/thunder.wav",
+    "bytes": 591018,
+    "sha256": "624630eb076bc7173a6e054978c2735f642e9df8dd056c0be0fc3342e4201e94"
+  }
+}

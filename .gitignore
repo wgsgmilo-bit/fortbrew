@@ -1,0 +1,14 @@
+# Build outputs
+build/
+dist/
+shots/
+*.o
+*.elf
+*.map
+*.d
+__pycache__/
+*.pyc
+
+# Local editor / OS junk
+.DS_Store
+Thumbs.db
